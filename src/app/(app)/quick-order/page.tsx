@@ -4,6 +4,14 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { QuickOrderView } from "@/modules/dashboard/ui/views/quick-order-view";
 import { Product } from "@/payload-types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Quick Order",
+  description:
+    "Build a bulk order from the Cisco Chemical catalogue in a few steps.",
+  robots: { index: false, follow: false },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -5,6 +5,67 @@ import configPromise from "@payload-config";
 
 export const maxDuration = 30;
 
+/* ── Rate limiting ──────────────────────────────────────────────
+ * Simple in-memory fixed-window limiter, keyed by client IP.
+ * This is intentionally dependency-free, but on serverless/multi-instance
+ * deployments each instance has its own memory — use a shared store
+ * (e.g. Upstash Redis) when running more than one instance.
+ * ─────────────────────────────────────────────────────────────── */
+const RATE_LIMIT_MAX = 15; // requests per window per IP
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_BUCKETS = 5000;
+const MAX_MESSAGES = 40;
+const MAX_TOTAL_CHARS = 40_000;
+
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+const rateBuckets = new Map<string, RateBucket>();
+
+function getClientKey(req: Request) {
+  const forwarded = req.headers.get("x-forwarded-for");
+  const ip =
+    forwarded?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    req.headers.get("cf-connecting-ip");
+
+  return ip || "anonymous";
+}
+
+function checkRateLimit(key: string) {
+  const now = Date.now();
+
+  if (rateBuckets.size > MAX_BUCKETS) {
+    for (const [bucketKey, bucket] of rateBuckets) {
+      if (bucket.resetAt <= now) rateBuckets.delete(bucketKey);
+    }
+  }
+
+  const bucket = rateBuckets.get(key);
+
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, remaining: RATE_LIMIT_MAX - 1, retryAfter: 0 };
+  }
+
+  if (bucket.count >= RATE_LIMIT_MAX) {
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfter: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+    };
+  }
+
+  bucket.count += 1;
+  return {
+    allowed: true,
+    remaining: RATE_LIMIT_MAX - bucket.count,
+    retryAfter: 0,
+  };
+}
+
 const googleAI = createGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY,
 });
@@ -35,14 +96,68 @@ const STOP_WORDS = new Set([
 ]);
 
 export async function POST(req: Request) {
+  const clientKey = getClientKey(req);
+  const limit = checkRateLimit(clientKey);
+
+  if (!limit.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "Too many requests",
+        details:
+          "You've reached the assistant limit for now. Please try again in a few minutes.",
+      }),
+      {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json",
+          "Retry-After": String(limit.retryAfter),
+        },
+      },
+    );
+  }
+
   try {
-    const { messages: rawMessages } = (await req.json()) as {
-      messages: Array<{
+    const body = (await req.json()) as {
+      messages?: Array<{
         role: string;
         content?: string;
         parts?: Array<{ type: string; text?: string }>;
       }>;
     };
+
+    const rawMessages = body?.messages;
+
+    if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "A non-empty messages array is required" }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
+    if (rawMessages.length > MAX_MESSAGES) {
+      return new Response(
+        JSON.stringify({ error: "Conversation is too long" }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
+    const totalChars = rawMessages.reduce((total, message) => {
+      const content =
+        typeof message.content === "string"
+          ? message.content
+          : (message.parts || [])
+              .filter((part) => part.type === "text")
+              .map((part) => part.text || "")
+              .join("");
+      return total + content.length;
+    }, 0);
+
+    if (totalChars > MAX_TOTAL_CHARS) {
+      return new Response(
+        JSON.stringify({ error: "Message payload is too large" }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      );
+    }
 
     // Convert UIMessages (v6) to CoreMessages (expected by streamText)
     const messages: ModelMessage[] = rawMessages.map((m) => {

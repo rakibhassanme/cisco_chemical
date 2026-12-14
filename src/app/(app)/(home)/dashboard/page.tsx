@@ -4,6 +4,12 @@ import { DashboardView } from "@/modules/dashboard/ui/views/dashboard-view";
 import { User as UserType, Order as OrderType } from "@/payload-types";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+  robots: { index: false, follow: false },
+};
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

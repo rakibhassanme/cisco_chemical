@@ -215,12 +215,12 @@ export const SignInView = () => {
                         <FormLabel className="text-xs font-bold text-slate-500">
                           Password
                         </FormLabel>
-                        <button
-                          type="button"
+                        <Link
+                          href="/forgot-password"
                           className="text-xs font-bold text-emerald-600 hover:text-emerald-700 transition-colors"
                         >
                           Forgot?
-                        </button>
+                        </Link>
                       </div>
                       <FormControl>
                         <div className="relative group">

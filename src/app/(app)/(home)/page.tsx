@@ -3,6 +3,11 @@ import configPromise from "@payload-config";
 import { getPayload } from "payload";
 import { Suspense } from "react";
 import { Product } from "@/payload-types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   const payload = await getPayload({

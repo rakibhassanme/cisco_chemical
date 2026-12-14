@@ -4,6 +4,12 @@ import { redirect } from "next/navigation";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { Order as OrderType, Quote as QuoteType } from "@/payload-types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Orders & Quotes",
+  robots: { index: false, follow: false },
+};
 
 export const dynamic = "force-dynamic";
 

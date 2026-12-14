@@ -160,6 +160,7 @@ export function ProductsView({
 
   return (
     <div className="min-h-screen bg-[#FDFDFD]">
+      <h1 className="sr-only">Industrial Chemical Products</h1>
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-12 py-12 lg:py-20">
         <div className="flex flex-col gap-8">
           
@@ -331,7 +332,7 @@ export function ProductsView({
             </aside>
 
             {/* Main Content Area */}
-            <main className="flex-1 space-y-8">
+            <div className="flex-1 space-y-8">
               {/* Products Container */}
               {loading ? (
                 <div className={cn(
@@ -435,7 +436,7 @@ export function ProductsView({
                   </Pagination>
                 </div>
               )}
-            </main>
+            </div>
           </div>
         </div>
       </div>

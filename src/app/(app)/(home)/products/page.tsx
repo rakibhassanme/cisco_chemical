@@ -7,9 +7,10 @@ import {
 } from "@/modules/products/actions";
 
 export const metadata: Metadata = {
-  title: "Products Catalog | Cisco Chemical",
+  title: "Products Catalog",
   description:
     "Explore Cisco Chemical's comprehensive catalog of industrial, laboratory, and specialty chemical products with live stock availability and custom quote options.",
+  alternates: { canonical: "/products" },
 };
 
 interface ProductsPageProps {

@@ -1,6 +1,13 @@
 import { SignInView } from "@/modules/auth/ui/views/sign-in-view";
 import { getCurrentUser } from "@/modules/auth/actions";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: "Sign in to your Cisco Chemical partner portal.",
+  robots: { index: false, follow: false },
+};
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

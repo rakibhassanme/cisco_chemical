@@ -7,8 +7,9 @@ import configPromise from "@payload-config";
 import { Quote } from "@/payload-types";
 
 export const metadata: Metadata = {
-  title: "Secure Checkout | Cisco Chemical",
+  title: "Secure Checkout",
   description: "Complete your purchase securely.",
+  robots: { index: false, follow: false },
 };
 
 interface CheckoutPageProps {

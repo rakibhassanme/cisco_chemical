@@ -16,9 +16,52 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cisco Chemical Inc - Industrial Chemical Manufacturing & Distribution",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  ),
+  title: {
+    default: "Cisco Chemical Inc — Industrial Chemical Manufacturing & Distribution",
+    template: "%s | Cisco Chemical",
+  },
   description:
     "Enterprise B2B chemical manufacturing, specialty polymers, battery materials, pigments, and bulk distribution platform.",
+  applicationName: "Cisco Chemical",
+  keywords: [
+    "industrial chemicals",
+    "specialty chemicals",
+    "polymer supplier",
+    "battery materials",
+    "bulk chemical distribution",
+    "chemical manufacturing",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Cisco Chemical",
+    url: "/",
+    title: "Cisco Chemical Inc — Industrial Chemical Manufacturing & Distribution",
+    description:
+      "Certified specialty compounds, solvents and custom formulations, synthesized to batch-level precision and delivered worldwide.",
+    images: [
+      {
+        url: "/images/hero-industrial.png",
+        width: 1024,
+        height: 1024,
+        alt: "Cisco Chemical industrial manufacturing",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Cisco Chemical Inc — Industrial Chemical Manufacturing & Distribution",
+    description:
+      "Certified specialty compounds, solvents and custom formulations, synthesized to batch-level precision and delivered worldwide.",
+    images: ["/images/hero-industrial.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
 };
 
 import { CurrencyProvider } from "@/providers/currency-provider";

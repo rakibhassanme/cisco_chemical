@@ -4,8 +4,9 @@ import { SecurityView } from "@/modules/dashboard/ui/views/security-view";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Account Security | Cisco Chemical Inc.",
+  title: "Account Security",
   description: "Manage credentials and enterprise role security.",
+  robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
