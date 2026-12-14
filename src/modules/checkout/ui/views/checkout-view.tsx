@@ -19,6 +19,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCurrency } from "@/providers/currency-provider";
+import { formatCurrencyAmount, convertFromUsd, type Currency } from "@/lib/currency";
 
 // Initialize Stripe outside component to avoid re-creation
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
@@ -32,16 +33,17 @@ interface CheckoutViewProps {
 
 const CheckoutForm = ({
   total,
+  currency,
   isQuoteOrder = false,
 }: {
   total: number;
+  currency: Currency;
   isQuoteOrder?: boolean;
 }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [isLoading, setIsLoading] = useState(false);
   const { clearCart } = useCart();
-  const { formatPrice } = useCurrency();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -101,9 +103,16 @@ const CheckoutForm = ({
             Processing...
           </>
         ) : (
-          `Pay ${formatPrice(total)}`
+          `Pay ${formatCurrencyAmount(total, currency)}`
         )}
       </Button>
+
+      {currency !== "USD" && (
+        <p className="text-xs text-center text-gray-500">
+          You will be charged {formatCurrencyAmount(total, currency)} ({currency}
+          ). Prices are set in USD and converted at checkout.
+        </p>
+      )}
 
       <p className="text-xs text-center text-gray-500 flex items-center justify-center gap-1.5">
         <Lock className="w-3 h-3" />
@@ -118,11 +127,13 @@ export const CheckoutView = ({
   initialQuote,
 }: CheckoutViewProps) => {
   const { items, total, isLoaded } = useCart();
-  const { formatPrice } = useCurrency();
+  const { currency, formatPrice } = useCurrency();
   const [clientSecret, setClientSecret] = useState("");
   const [serverTotal, setServerTotal] = useState<number | null>(
     initialQuote?.quotedPrice ?? null
   );
+  const [chargedTotal, setChargedTotal] = useState<number | null>(null);
+  const [chargeCurrency, setChargeCurrency] = useState<Currency>(currency);
 
   const isQuoteOrder = Boolean(quoteId && initialQuote);
   const itemsKey = items
@@ -130,43 +141,50 @@ export const CheckoutView = ({
     .join(",");
 
   useEffect(() => {
-    if (isQuoteOrder && quoteId) {
-      createPaymentIntentAction({ quoteId })
-        .then((data) => {
-          if (data.clientSecret) {
-            setClientSecret(data.clientSecret);
-          }
-          if (data.serverTotal !== undefined) {
-            setServerTotal(data.serverTotal);
-          }
-        })
-        .catch((err) => {
-          console.error("Quote payment init error:", err);
-          toast.error(
-            err instanceof Error
-              ? err.message
-              : "Failed to initialize quote payment"
-          );
-        });
-    } else if (items.length > 0) {
-      createPaymentIntentAction({ items })
-        .then((data) => {
-          if (data.clientSecret) {
-            setClientSecret(data.clientSecret);
-          }
-          if (data.serverTotal !== undefined) {
-            setServerTotal(data.serverTotal);
-          }
-        })
-        .catch((err) => {
-          console.error("Payment init error:", err);
-          toast.error(
-            err instanceof Error ? err.message : "Failed to initialize payment"
-          );
-        });
-    }
+    let cancelled = false;
+
+    if (!isQuoteOrder && items.length === 0) return;
+
+    // A new intent is created below; hide the previous one until it's ready.
+    setClientSecret("");
+
+    const initPayment = async () => {
+      try {
+        const data =
+          isQuoteOrder && quoteId
+            ? await createPaymentIntentAction({ quoteId, currency })
+            : await createPaymentIntentAction({ items, currency });
+
+        if (cancelled) return;
+
+        if (data.clientSecret) {
+          setClientSecret(data.clientSecret);
+        }
+        if (data.serverTotal !== undefined) {
+          setServerTotal(data.serverTotal);
+        }
+        if (data.chargedTotal !== undefined) {
+          setChargedTotal(data.chargedTotal);
+        }
+        if (data.currency) {
+          setChargeCurrency(data.currency);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        console.error("Payment init error:", err);
+        toast.error(
+          err instanceof Error ? err.message : "Failed to initialize payment"
+        );
+      }
+    };
+
+    initPayment();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isQuoteOrder ? quoteId : itemsKey]);
+  }, [isQuoteOrder ? quoteId : itemsKey, currency]);
 
   if (!isLoaded && !isQuoteOrder) {
     return (
@@ -199,7 +217,10 @@ export const CheckoutView = ({
     );
   }
 
-  const effectiveTotal = serverTotal ?? (isQuoteOrder ? initialQuote?.quotedPrice ?? 0 : total);
+  const effectiveTotal =
+    serverTotal ?? (isQuoteOrder ? initialQuote?.quotedPrice ?? 0 : total);
+  const effectiveChargeTotal =
+    chargedTotal ?? convertFromUsd(effectiveTotal, currency);
 
   return (
     <div className="min-h-screen bg-gray-50/50 py-12">
@@ -351,7 +372,8 @@ export const CheckoutView = ({
                     stripe={stripePromise}
                   >
                     <CheckoutForm
-                      total={effectiveTotal}
+                      total={effectiveChargeTotal}
+                      currency={chargeCurrency}
                       isQuoteOrder={isQuoteOrder}
                     />
                   </Elements>

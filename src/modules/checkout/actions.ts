@@ -5,19 +5,25 @@ import { getPayload } from "payload";
 import configPromise from "@payload-config";
 import { getCurrentUser } from "@/modules/auth/actions";
 import { CartItem } from "@/hooks/use-cart";
+import { convertFromUsd, isCurrency, type Currency } from "@/lib/currency";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-12-15.clover",
 });
 
+// Stripe requires at least 50 cents (in the charge currency).
+const MIN_CHARGE_CENTS = 50;
+
 interface CreatePaymentIntentParams {
   items?: CartItem[];
   quoteId?: string | number;
+  currency?: Currency;
 }
 
 export const createPaymentIntentAction = async ({
   items,
   quoteId,
+  currency,
 }: CreatePaymentIntentParams) => {
   const user = await getCurrentUser();
   if (!user) {
@@ -89,10 +95,20 @@ export const createPaymentIntentAction = async ({
     throw new Error("Order total must be greater than zero");
   }
 
+  // Prices are stored in USD. Charge in the currency the buyer is viewing so
+  // the amount they see is the amount that gets charged.
+  const chargeCurrency: Currency = isCurrency(currency) ? currency : "USD";
+  const chargedTotal = convertFromUsd(calculatedTotal, chargeCurrency);
+  const amountInCents = Math.round(chargedTotal * 100);
+
+  if (amountInCents < MIN_CHARGE_CENTS) {
+    throw new Error("Order total is below the minimum payable amount");
+  }
+
   try {
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(calculatedTotal * 100), // Stripe expects amount in cents
-      currency: "usd",
+      amount: amountInCents,
+      currency: chargeCurrency.toLowerCase(),
       automatic_payment_methods: {
         enabled: true,
       },
@@ -101,6 +117,11 @@ export const createPaymentIntentAction = async ({
         userEmail: user.email,
         quoteId: quoteId ? String(quoteId) : "",
         orderType: quoteId ? "quote" : "cart",
+        // Order totals are stored in USD, so keep the base total available
+        // even when the buyer pays in another currency.
+        usdTotal: calculatedTotal.toFixed(2),
+        chargeCurrency,
+        chargeTotal: chargedTotal.toFixed(2),
         itemsSummary: JSON.stringify(
           verifiedItems.map((i) => ({
             p: i.product,
@@ -115,6 +136,8 @@ export const createPaymentIntentAction = async ({
     return {
       clientSecret: paymentIntent.client_secret,
       serverTotal: calculatedTotal,
+      chargedTotal,
+      currency: chargeCurrency,
       paymentIntentId: paymentIntent.id,
     };
   } catch (error) {
@@ -183,7 +206,14 @@ export const createOrderAction = async (paymentIntentId: string) => {
     console.error("Failed to parse items from payment intent metadata:", err);
   }
 
-  const total = (paymentIntent.amount || 0) / 100;
+  // Order totals are stored in USD. Newer intents carry the USD base total in
+  // metadata (the charge itself may be in EUR); fall back to the charged
+  // amount for older intents, which were always USD.
+  const usdTotalFromMetadata = Number(paymentIntent.metadata.usdTotal);
+  const total =
+    Number.isFinite(usdTotalFromMetadata) && usdTotalFromMetadata > 0
+      ? usdTotalFromMetadata
+      : (paymentIntent.amount || 0) / 100;
 
   try {
     const order = await payload.create({

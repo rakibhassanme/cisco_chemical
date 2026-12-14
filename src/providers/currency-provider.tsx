@@ -1,8 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-
-type Currency = "USD" | "EUR";
+import {
+  convertFromUsd,
+  formatCurrencyAmount,
+  isCurrency,
+  USD_TO_EUR_RATE,
+  type Currency,
+} from "@/lib/currency";
 
 interface CurrencyContextType {
   currency: Currency;
@@ -12,16 +17,14 @@ interface CurrencyContextType {
   convertPrice: (amount: number) => number;
 }
 
-const CONVERSION_RATE = 0.92; // 1 USD = 0.92 EUR
-
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currency, setCurrencyState] = useState<Currency>("USD");
 
   useEffect(() => {
-    const savedCurrency = localStorage.getItem("cisco_currency") as Currency;
-    if (savedCurrency && (savedCurrency === "USD" || savedCurrency === "EUR")) {
+    const savedCurrency = localStorage.getItem("cisco_currency");
+    if (isCurrency(savedCurrency)) {
       setCurrencyState(savedCurrency);
     }
   }, []);
@@ -31,33 +34,17 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.setItem("cisco_currency", newCurrency);
   };
 
-  const convertPrice = (amount: number) => {
-    if (currency === "USD") return amount;
-    return amount * CONVERSION_RATE;
-  };
+  const convertPrice = (amount: number) => convertFromUsd(amount, currency);
 
-  const formatPrice = (amount: number) => {
-    const convertedAmount = convertPrice(amount);
-    
-    if (currency === "USD") {
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(convertedAmount);
-    } else {
-      return new Intl.NumberFormat("de-DE", {
-        style: "currency",
-        currency: "EUR",
-      }).format(convertedAmount);
-    }
-  };
+  const formatPrice = (amount: number) =>
+    formatCurrencyAmount(convertPrice(amount), currency);
 
   return (
     <CurrencyContext.Provider
       value={{
         currency,
         setCurrency,
-        conversionRate: CONVERSION_RATE,
+        conversionRate: USD_TO_EUR_RATE,
         formatPrice,
         convertPrice,
       }}

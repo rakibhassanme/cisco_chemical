@@ -12,7 +12,9 @@ import {
   Pencil, 
   Terminal, 
   ShoppingCart,
-  Loader2
+  Loader2,
+  Minus,
+  Plus
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -36,6 +38,7 @@ export const ProductDetailView = ({
 }: ProductDetailViewProps) => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const router = useRouter();
@@ -67,6 +70,32 @@ export const ProductDetailView = ({
   const oldPrice = product.oldPrice;
   const stock = product.stock;
   const gallery = product.gallery || [];
+
+  const maxQuantity = stock > 0 ? stock : 1;
+  const clampedQuantity = Math.min(Math.max(1, quantity), maxQuantity);
+  const canPurchase = Boolean(price) && stock > 0;
+
+  const handleAddToCart = () => {
+    if (!price) {
+      toast.error("Pricing is not available for this product. Please request a quote.");
+      return;
+    }
+    if (stock <= 0) {
+      toast.error("This product is currently out of stock.");
+      return;
+    }
+
+    addToCart(
+      {
+        id: String(product.id),
+        name: product.name,
+        price: Number(price),
+        image: imageUrl,
+        slug: product.slug,
+      },
+      clampedQuantity,
+    );
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 pt-24 pb-20 relative">
@@ -190,6 +219,62 @@ export const ProductDetailView = ({
             </div>
 
             <div className="pt-8 border-t border-gray-100 space-y-4">
+              {canPurchase ? (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+                  <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-1">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      onClick={() => setQuantity(clampedQuantity - 1)}
+                      disabled={clampedQuantity <= 1}
+                      className="p-3 text-gray-500 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={maxQuantity}
+                      value={clampedQuantity}
+                      aria-label="Quantity"
+                      onChange={(e) => {
+                        const next = Number.parseInt(e.target.value, 10);
+                        setQuantity(
+                          Number.isFinite(next)
+                            ? Math.min(Math.max(next, 1), maxQuantity)
+                            : 1,
+                        );
+                      }}
+                      className="h-11 w-14 border-0 bg-transparent text-center text-sm font-bold text-gray-900 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={() => setQuantity(clampedQuantity + 1)}
+                      disabled={clampedQuantity >= maxQuantity}
+                      className="p-3 text-gray-500 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-green-600 px-8 py-4 font-bold text-white shadow-lg shadow-green-600/20 transition-all hover:bg-green-700 active:scale-95"
+                  >
+                    <ShoppingCart className="h-5 w-5" />
+                    Add to Cart · {formatPrice(Number(price) * clampedQuantity)}
+                  </button>
+                </div>
+              ) : (
+                <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
+                  {stock <= 0
+                    ? "Currently out of stock — request a bulk quote below."
+                    : "Pricing is available on request — request a bulk quote below."}
+                </p>
+              )}
+
               <div className="flex flex-wrap gap-4">
                 <button
                   disabled={isSubmittingQuote}
