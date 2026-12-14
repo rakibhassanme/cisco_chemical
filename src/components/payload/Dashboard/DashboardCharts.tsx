@@ -56,6 +56,12 @@ interface DashboardChartsProps {
 
 const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#6b7280"];
 
+/**
+ * Custom Payload admin dashboard.
+ *
+ * Styles live in `src/app/(payload)/custom.scss` (`.ccd-*` classes) because
+ * Payload's admin does not load the storefront's Tailwind stylesheet.
+ */
 export default function DashboardCharts({
   salesVelocity,
   orderStatuses,
@@ -63,97 +69,95 @@ export default function DashboardCharts({
   stats,
 }: DashboardChartsProps) {
   return (
-    <div className="space-y-8 p-6 bg-slate-50 min-h-screen font-sans">
+    <div className="ccd-dashboard">
       {/* Dashboard Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-6">
+      <div className="ccd-header">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">
-            Executive Command Center
-          </h1>
-          <p className="text-slate-500 mt-1 text-sm font-medium">
+          <h1 className="ccd-title">Executive Command Center</h1>
+          <p className="ccd-subtitle">
             Real-time sales velocity, quotes conversions, and chemical procurement analytics.
           </p>
         </div>
-        <div className="mt-4 md:mt-0 flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-full border border-emerald-100 text-emerald-800 text-xs font-black uppercase tracking-wider">
-          <TrendingUp className="w-4 h-4 text-emerald-600" />
+        <div className="ccd-badge">
+          <TrendingUp />
           Live Analytics Enabled
         </div>
       </div>
 
       {/* Metrics Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="ccd-metrics">
         {/* Metric 1 */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Sales Revenue</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-              <DollarSign className="w-4 h-4" />
+        <div className="ccd-card ccd-metric">
+          <div className="ccd-metric-top">
+            <span className="ccd-metric-label">Total Sales Revenue</span>
+            <div className="ccd-metric-icon ccd-metric-icon--emerald">
+              <DollarSign />
             </div>
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-black text-slate-950">${stats.totalRevenue.toLocaleString()}</h3>
-            <p className="text-slate-400 text-xs font-bold mt-1">Accumulated Order Payments</p>
+          <div>
+            <h3 className="ccd-metric-value">${stats.totalRevenue.toLocaleString()}</h3>
+            <p className="ccd-metric-hint">Accumulated Order Payments</p>
           </div>
         </div>
 
         {/* Metric 2 */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Quote Conversion</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-              <BarChart3 className="w-4 h-4" />
+        <div className="ccd-card ccd-metric">
+          <div className="ccd-metric-top">
+            <span className="ccd-metric-label">Quote Conversion</span>
+            <div className="ccd-metric-icon ccd-metric-icon--blue">
+              <BarChart3 />
             </div>
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-black text-slate-950">{stats.conversionRate}%</h3>
-            <p className="text-slate-400 text-xs font-bold mt-1">Pending to Approved Quotes</p>
+          <div>
+            <h3 className="ccd-metric-value">{stats.conversionRate}%</h3>
+            <p className="ccd-metric-hint">Pending to Approved Quotes</p>
           </div>
         </div>
 
         {/* Metric 3 */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Reviews</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
-              <FileText className="w-4 h-4" />
+        <div className="ccd-card ccd-metric">
+          <div className="ccd-metric-top">
+            <span className="ccd-metric-label">Pending Reviews</span>
+            <div className="ccd-metric-icon ccd-metric-icon--amber">
+              <FileText />
             </div>
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-black text-slate-950">{stats.pendingQuotes}</h3>
-            <p className="text-slate-400 text-xs font-bold mt-1">Active Quote Requests Waiting</p>
+          <div>
+            <h3 className="ccd-metric-value">{stats.pendingQuotes}</h3>
+            <p className="ccd-metric-hint">Active Quote Requests Waiting</p>
           </div>
         </div>
 
         {/* Metric 4 */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Customers</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
-              <Users className="w-4 h-4" />
+        <div className="ccd-card ccd-metric">
+          <div className="ccd-metric-top">
+            <span className="ccd-metric-label">Active Customers</span>
+            <div className="ccd-metric-icon ccd-metric-icon--purple">
+              <Users />
             </div>
           </div>
-          <div className="mt-4">
-            <h3 className="text-2xl font-black text-slate-950">{stats.totalCustomers}</h3>
-            <p className="text-slate-400 text-xs font-bold mt-1">Registered Enterprise Users</p>
+          <div>
+            <h3 className="ccd-metric-value">{stats.totalCustomers}</h3>
+            <p className="ccd-metric-hint">Registered Enterprise Users</p>
           </div>
         </div>
       </div>
 
       {/* Visualizations Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="ccd-charts">
         
         {/* Chart 1: Sales Velocity */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
+        <div className="ccd-card ccd-span-2">
+          <div className="ccd-card-head">
             <div>
-              <h2 className="text-lg font-black text-slate-950 uppercase tracking-tight">Sales Velocity</h2>
-              <p className="text-slate-400 text-xs font-medium mt-0.5">Chronological revenue statistics from paid orders.</p>
+              <h2 className="ccd-card-title">Sales Velocity</h2>
+              <p className="ccd-card-sub">Chronological revenue statistics from paid orders.</p>
             </div>
-            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 text-slate-500">
-              <TrendingUp className="w-4 h-4" />
+            <div className="ccd-chip">
+              <TrendingUp />
             </div>
           </div>
-          <div className="h-80 w-full">
+          <div className="ccd-chart-80">
             {salesVelocity.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={salesVelocity} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -175,25 +179,23 @@ export default function DashboardCharts({
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-400 font-bold text-sm">
-                No orders revenue data available yet.
-              </div>
+              <div className="ccd-empty">No orders revenue data available yet.</div>
             )}
           </div>
         </div>
 
         {/* Chart 2: Order Statuses Distribution */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex flex-col">
-          <div className="flex items-center justify-between mb-6">
+        <div className="ccd-card ccd-card--pie">
+          <div className="ccd-card-head">
             <div>
-              <h2 className="text-lg font-black text-slate-950 uppercase tracking-tight">Order Statuses</h2>
-              <p className="text-slate-400 text-xs font-medium mt-0.5">Distribution of current active orders.</p>
+              <h2 className="ccd-card-title">Order Statuses</h2>
+              <p className="ccd-card-sub">Distribution of current active orders.</p>
             </div>
-            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 text-slate-500">
-              <ShoppingBag className="w-4 h-4" />
+            <div className="ccd-chip">
+              <ShoppingBag />
             </div>
           </div>
-          <div className="h-60 w-full flex-1 relative flex items-center justify-center">
+          <div className="ccd-chart-60">
             {orderStatuses.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -217,15 +219,15 @@ export default function DashboardCharts({
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-slate-400 font-bold text-sm">No orders registered.</div>
+              <div className="ccd-empty">No orders registered.</div>
             )}
           </div>
           {orderStatuses.length > 0 && (
-            <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4">
+            <div className="ccd-legend">
               {orderStatuses.map((entry, index) => (
-                <div key={entry.name} className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                  <span className="text-[9px] font-black text-slate-600 uppercase tracking-wider">
+                <div key={entry.name} className="ccd-legend-item">
+                  <div className="ccd-legend-dot" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                  <span className="ccd-legend-label">
                     {entry.name.toLowerCase()} ({entry.value})
                   </span>
                 </div>
@@ -235,17 +237,17 @@ export default function DashboardCharts({
         </div>
 
         {/* Chart 3: Quote Conversions */}
-        <div className="lg:col-span-3 bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
+        <div className="ccd-card ccd-span-all">
+          <div className="ccd-card-head">
             <div>
-              <h2 className="text-lg font-black text-slate-950 uppercase tracking-tight">Quotes Conversion Funnel</h2>
-              <p className="text-slate-400 text-xs font-medium mt-0.5">Comparison of procurement quotes processing stages.</p>
+              <h2 className="ccd-card-title">Quotes Conversion Funnel</h2>
+              <p className="ccd-card-sub">Comparison of procurement quotes processing stages.</p>
             </div>
-            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 text-slate-500">
-              <Layers className="w-4 h-4" />
+            <div className="ccd-chip">
+              <Layers />
             </div>
           </div>
-          <div className="h-80 w-full">
+          <div className="ccd-chart-80">
             {quoteConversion.some(q => q.count > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={quoteConversion} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -265,9 +267,7 @@ export default function DashboardCharts({
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-400 font-bold text-sm">
-                No quote conversion data registered.
-              </div>
+              <div className="ccd-empty">No quote conversion data registered.</div>
             )}
           </div>
         </div>

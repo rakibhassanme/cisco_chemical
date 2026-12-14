@@ -63,3 +63,339 @@
         }
     }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   Custom dashboard view (src/components/payload/Dashboard)
+   Payload's admin does not load Tailwind, so the dashboard uses
+   these scoped, prefixed styles instead of utility classes.
+   ────────────────────────────────────────────────────────────── */
+
+.ccd-dashboard {
+  --ccd-border: var(--theme-elevation-150);
+  --ccd-surface: var(--theme-elevation-0);
+  --ccd-text: var(--theme-text);
+
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  min-height: 100%;
+  padding: 28px 32px 48px;
+  color: var(--ccd-text);
+  box-sizing: border-box;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Header */
+  .ccd-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--ccd-border);
+  }
+
+  .ccd-title {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--ccd-text);
+  }
+
+  .ccd-subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.6;
+  }
+
+  .ccd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+  }
+
+  /* Cards */
+  .ccd-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--ccd-border);
+    border-radius: 20px;
+    background: var(--ccd-surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.28);
+    }
+  }
+
+  /* Metric cards */
+  .ccd-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .ccd-metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 136px;
+  }
+
+  .ccd-metric-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ccd-metric-label {
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .ccd-metric-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .ccd-metric-icon--emerald {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+
+  .ccd-metric-icon--blue {
+    background: rgba(59, 130, 246, 0.14);
+    color: #2563eb;
+  }
+
+  .ccd-metric-icon--amber {
+    background: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+  }
+
+  .ccd-metric-icon--purple {
+    background: rgba(139, 92, 246, 0.14);
+    color: #6d28d9;
+  }
+
+  .ccd-metric-value {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ccd-text);
+  }
+
+  .ccd-metric-hint {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.5;
+  }
+
+  /* Charts */
+  .ccd-charts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .ccd-span-2 {
+    grid-column: span 2;
+  }
+
+  .ccd-span-all {
+    grid-column: 1 / -1;
+  }
+
+  .ccd-card--pie {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ccd-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .ccd-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--ccd-text);
+  }
+
+  .ccd-card-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    opacity: 0.55;
+  }
+
+  .ccd-chip {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border: 1px solid var(--ccd-border);
+    border-radius: 12px;
+    background: var(--theme-elevation-50);
+    opacity: 0.8;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .ccd-chart-80 {
+    width: 100%;
+    height: 320px;
+  }
+
+  .ccd-chart-60 {
+    width: 100%;
+    height: 240px;
+  }
+
+  .ccd-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    opacity: 0.5;
+  }
+
+  .ccd-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ccd-border);
+  }
+
+  .ccd-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ccd-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+  }
+
+  .ccd-legend-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+}
+
+@media (max-width: 1200px) {
+  .ccd-dashboard .ccd-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .ccd-dashboard .ccd-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ccd-dashboard .ccd-span-2,
+  .ccd-dashboard .ccd-span-all {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .ccd-dashboard {
+    padding: 20px 16px 32px;
+  }
+
+  .ccd-dashboard .ccd-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-theme="dark"] {
+  .ccd-dashboard .ccd-badge {
+    color: #34d399;
+  }
+
+  .ccd-dashboard .ccd-metric-icon--emerald {
+    color: #34d399;
+  }
+
+  .ccd-dashboard .ccd-metric-icon--blue {
+    color: #60a5fa;
+  }
+
+  .ccd-dashboard .ccd-metric-icon--amber {
+    color: #fbbf24;
+  }
+
+  .ccd-dashboard .ccd-metric-icon--purple {
+    color: #a78bfa;
+  }
+}
