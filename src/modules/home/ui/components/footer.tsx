@@ -45,18 +45,16 @@ export const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center space-x-3 text-gray-600">
                 <Phone className="w-4 h-4 text-green-600" />
-                <span className="text-sm">+1 (555) 123-4567</span>
+                <span className="text-sm">{process.env.NEXT_PUBLIC_CONTACT_PHONE || '+1 800-CHEMICAL'}</span>
               </div>
               <div className="flex items-center space-x-3 text-gray-600">
                 <Mail className="w-4 h-4 text-green-600" />
-                <span className="text-sm">info@ciscochem.com</span>
+                <span className="text-sm">{process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'support@ciscochemical.com'}</span>
               </div>
               <div className="flex items-start space-x-3 text-gray-600">
                 <MapPin className="w-4 h-4 text-green-600 mt-0.5" />
                 <span className="text-sm">
-                  123 Chemical Avenue
-                  <br />
-                  Industrial District, NY 10001
+                  {process.env.NEXT_PUBLIC_CONTACT_ADDRESS || 'Global Headquarters'}
                 </span>
               </div>
             </div>

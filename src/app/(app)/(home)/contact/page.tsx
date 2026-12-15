@@ -304,26 +304,25 @@ const ContactPage = () => {
                     icon: MapPin,
                     title: "Visit Us",
                     content:
-                      "1234 Industrial Blvd\nChemical District, NY 10001",
+                      "Global Headquarters\n123 Chemical Way\nIndustrial District\nSuite 100",
                     gradient: "from-green-500 to-emerald-500",
                   },
                   {
                     icon: Phone,
                     title: "Call Us",
-                    content: "+1 (555) 123-4567\n+1 (555) 987-6543",
+                    content: "+1 800-CHEMICAL\n+1 (800) 222-3344",
                     gradient: "from-emerald-500 to-teal-500",
                   },
                   {
                     icon: Mail,
                     title: "Email Us",
-                    content: "info@chemcorp.com\nsales@chemcorp.com",
+                    content: "support@ciscochemical.com\ninfo@ciscochemical.com",
                     gradient: "from-teal-500 to-cyan-500",
                   },
                   {
                     icon: Clock,
                     title: "Business Hours",
-                    content:
-                      "Mon-Fri: 8:00 AM - 6:00 PM\nSat: 9:00 AM - 2:00 PM",
+                    content: "Mon-Fri: 8:00 AM - 6:00 PM\nSat: 9:00 AM - 2:00 PM",
                     gradient: "from-green-600 to-green-500",
                   },
                 ] as ContactCardData[]
@@ -351,19 +350,6 @@ const ContactPage = () => {
               ))}
             </div>
 
-            {/* Emergency Contact */}
-            <div className="p-6 rounded-2xl border-2 border-dashed transition-colors border-red-400 dark:border-red-600/50 bg-red-50 dark:bg-red-900/10 animate-scale-in stagger-5">
-              <h3 className="text-xl font-semibold mb-2 text-red-600">
-                24/7 Emergency Hotline
-              </h3>
-              <p className="text-2xl font-bold text-red-600">
-                +1 (555) EMERGENCY
-              </p>
-              <p className="text-sm mt-2 text-gray-600 dark:text-slate-400">
-                For chemical spills, safety incidents, or urgent technical
-                support
-              </p>
-            </div>
           </div>
 
           {/* Contact Form */}
