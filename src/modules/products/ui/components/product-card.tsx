@@ -7,6 +7,29 @@ import { Badge } from "@/components/ui/badge";
 import { Product } from "@/payload-types";
 import { useCurrency } from "@/providers/currency-provider";
 
+// Extract plain text from Lexical editor state nodes (descriptions,
+// block quotes, inline marks, etc.). Falls back to empty string so the
+// card can show a neutral default instead of the same placeholder for every product.
+function extractText(node: unknown): string {
+  if (!node || typeof node !== "object") return "";
+  if ("text" in node && typeof (node as { text: unknown }).text === "string") {
+    return (node as { text: string }).text;
+  }
+  if (
+    "children" in node &&
+    Array.isArray((node as { children: unknown[] }).children)
+  ) {
+    return (node as { children: unknown[] }).children
+      .map(extractText)
+      .filter(Boolean)
+      .join(" ");
+  }
+  if ("root" in node && typeof (node as { root: unknown }).root === "object") {
+    return extractText((node as { root: unknown }).root);
+  }
+  return "";
+}
+
 interface ProductCardProps {
   product: Product;
   onAddToCart: () => void;
@@ -82,7 +105,7 @@ export function ProductCard({
 
             {/* Description */}
             <p className="text-xs text-slate-500 font-semibold leading-relaxed line-clamp-2">
-              {typeof product.description === "string" ? product.description : "Advanced chemical solution for industrial applications."}
+              {extractText(product.description) || product.name}
             </p>
           </div>
 
@@ -152,8 +175,8 @@ export function ProductCard({
           </h3>
           
           <p className="text-xs text-slate-500 font-semibold leading-relaxed max-w-xl line-clamp-3">
-            {typeof product.description === "string" ? product.description : "Advanced chemical solution for industrial applications."}
-          </p>
+              {extractText(product.description) || product.name}
+            </p>
 
           <div className="flex flex-wrap gap-2 pt-1">
             <span className="inline-flex items-center text-[9px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/30 uppercase tracking-wider">
