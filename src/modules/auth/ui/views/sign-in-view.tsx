@@ -74,7 +74,6 @@ export const SignInView = () => {
           description: "Welcome back to Cisco Chemical.",
         });
         router.push(callbackUrl);
-        router.refresh();
       } else {
         toast.error("Authentication Failed", {
           description:

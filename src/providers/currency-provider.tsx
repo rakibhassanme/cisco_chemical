@@ -20,14 +20,20 @@ interface CurrencyContextType {
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currency, setCurrencyState] = useState<Currency>("USD");
+  const savedCurrency = typeof window !== "undefined"
+    ? (localStorage.getItem("cisco_currency") as Currency | null)
+    : null;
+
+  const [currency, setCurrencyState] = useState<Currency>(
+    savedCurrency ? (savedCurrency as Currency) : "USD",
+  );
 
   useEffect(() => {
-    const savedCurrency = localStorage.getItem("cisco_currency");
-    if (isCurrency(savedCurrency)) {
-      setCurrencyState(savedCurrency);
+    const storageCurrency = localStorage.getItem("cisco_currency");
+    if (isCurrency(storageCurrency) && storageCurrency !== savedCurrency) {
+      setCurrencyState(storageCurrency as Currency);
     }
-  }, []);
+  }, [savedCurrency]);
 
   const setCurrency = (newCurrency: Currency) => {
     setCurrencyState(newCurrency);

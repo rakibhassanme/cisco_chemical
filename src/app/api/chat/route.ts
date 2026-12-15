@@ -194,7 +194,9 @@ export async function POST(req: Request) {
         .split(/\s+/)
         .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 
-      const searchTerm = cleanedWords[0] || "";
+      // Use up to the first 3 cleaned words as the search query
+      // (instead of just the first word) to improve RAG recall
+      const searchTerm = cleanedWords.slice(0, 3).join(" ") || "";
 
       if (searchTerm) {
         const { docs: products } = await payload.find({

@@ -552,6 +552,22 @@ export interface SiteSetting {
   siteName: string;
   logo?: (number | null) | Media;
   contactEmail?: string | null;
+  /**
+   * Company main phone number (e.g. +1 555-123-4567)
+   */
+  contactPhone?: string | null;
+  /**
+   * Company physical address
+   */
+  contactAddress?: string | null;
+  /**
+   * Business hours (e.g. Mon-Fri: 8:00 AM - 6:00 PM)
+   */
+  businessHours?: string | null;
+  /**
+   * 24/7 emergency hotline number
+   */
+  emergencyPhone?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -575,6 +591,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   logo?: T;
   contactEmail?: T;
+  contactPhone?: T;
+  contactAddress?: T;
+  businessHours?: T;
+  emergencyPhone?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

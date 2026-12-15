@@ -63,18 +63,6 @@ export const HeroBanner: React.FC = () => {
           </span>
         </motion.h1>
 
-        <motion.p
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          transition={{ duration: 0.6, delay: 0.14, ease: easeOut }}
-          className="mx-auto mt-6 max-w-lg text-[15px] font-normal leading-relaxed text-slate-600 sm:text-base"
-        >
-          Certified specialty compounds, solvents and custom formulations —
-          synthesized to batch-level precision, documented end-to-end, and
-          delivered to manufacturers in 42 countries.
-        </motion.p>
-
         <motion.div
           variants={fadeUp}
           initial="hidden"
