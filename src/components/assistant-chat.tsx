@@ -4,18 +4,19 @@ import React, { useState, useRef, useEffect } from "react";
 import { useChat } from "@ai-sdk/react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { 
-  Bot, 
-  X, 
-  Send, 
-  MessageCircle, 
-  Sparkles, 
-  Beaker, 
-  ChevronRight, 
-  ShieldCheck, 
-  Zap, 
+import {
+  X,
+  ArrowUp,
+  MessageSquare,
+  Sparkles,
+  Beaker,
+  ChevronRight,
+  ChevronDown,
+  ShieldCheck,
+  FileText,
   RotateCcw,
-  ArrowRight
+  ArrowRight,
+  FlaskConical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -178,112 +179,160 @@ export const AssistantChat = () => {
 
   return (
     <>
-      {/* Floating Button */}
+      {/* Floating Launcher Button */}
       <motion.div
-        initial={{ scale: 0, opacity: 0 }}
+        initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="fixed bottom-28 sm:bottom-6 right-6 z-[100]"
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="fixed bottom-24 right-5 z-[100] sm:bottom-6 sm:right-6"
       >
-        <Button
-          onClick={() => setIsOpen(true)}
-          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black hover:bg-zinc-800 shadow-xl flex items-center justify-center group border-none relative overflow-hidden"
-          size="icon"
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label={isOpen ? "Close chat assistant" : "Open chat assistant"}
+          className={cn(
+            "group relative flex h-13 w-13 items-center justify-center rounded-full shadow-[0_8px_28px_-4px_rgba(5,150,105,0.45)] transition-all duration-200 active:scale-95 sm:h-14 sm:w-14",
+            isOpen
+              ? "bg-slate-900 text-white hover:bg-slate-800 shadow-[0_8px_24px_-4px_rgba(15,23,42,0.35)]"
+              : "bg-emerald-600 text-white hover:bg-emerald-700"
+          )}
         >
-          <motion.div 
-            animate={{ rotate: [0, 10, -10, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <MessageCircle className="w-6 h-6 sm:w-8 sm:h-8 text-white relative z-10" />
-          </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-tr from-green-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-        </Button>
+          <AnimatePresence mode="wait" initial={false}>
+            {isOpen ? (
+              <motion.span
+                key="close"
+                initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.16 }}
+              >
+                <X className="h-5 w-5" />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="open"
+                initial={{ rotate: 90, opacity: 0, scale: 0.7 }}
+                animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                exit={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.16 }}
+              >
+                <MessageSquare className="h-5 w-5 sm:h-6 sm:w-6" />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </button>
       </motion.div>
 
       {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "fixed z-[110] bg-white shadow-2xl flex flex-col overflow-hidden",
-              "inset-0 h-[100dvh] sm:h-[650px] sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[420px] sm:rounded-2xl sm:border sm:border-zinc-200"
+              "fixed z-[110] flex flex-col overflow-hidden bg-white shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)]",
+              "inset-0 h-[100dvh] sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[600px] sm:max-h-[calc(100vh-8rem)] sm:w-[400px] sm:rounded-2xl sm:border sm:border-slate-200/90"
             )}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-white/80 backdrop-blur-md sticky top-0 z-20">
+            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 py-3.5 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-zinc-50 border border-zinc-200 flex items-center justify-center">
-                  <Bot className="w-6 h-6 text-zinc-900" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                  <FlaskConical className="h-4.5 w-4.5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm text-zinc-900 leading-tight">Cisco AI</h3>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                    <span className="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">Online</span>
-                  </div>
+                  <h3 className="text-sm font-semibold leading-tight text-slate-900">
+                    Cisco Chemical AI
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Technical &amp; Order Assistant
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleClearChat}
-                  className="w-8 h-8 rounded-full text-zinc-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                  title="Clear conversation"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </Button>
+                {messages.length > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleClearChat}
+                    className="h-8 w-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    title="Reset conversation"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsOpen(false)}
-                  className="w-8 h-8 rounded-full text-zinc-400 hover:text-zinc-900 transition-colors"
+                  className="h-8 w-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900"
+                  title="Close chat"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="h-4.5 w-4.5" />
                 </Button>
               </div>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 relative bg-zinc-50/30 min-h-0">
-              <ScrollArea 
-                className="h-full" 
+            <div className="relative min-h-0 flex-1 bg-[#F8FAF9]">
+              <ScrollArea
+                className="h-full"
                 viewportRef={viewportRef}
                 onScroll={onScroll}
               >
-                <div className="px-6 py-8 space-y-6">
+                <div className="space-y-4 px-4 py-5">
                   {messages.length === 0 && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: 10 }}
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="space-y-8"
+                      className="space-y-5 pt-2"
                     >
-                      <div className="text-center space-y-3 pt-4">
-                        <div className="w-12 h-12 bg-white rounded-xl shadow-sm border border-zinc-100 flex items-center justify-center mx-auto mb-4">
-                          <Sparkles className="w-6 h-6 text-zinc-900" />
+                      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                          <Sparkles className="h-3 w-3" />
+                          Instant Support
                         </div>
-                        <h4 className="text-lg font-semibold text-zinc-900 tracking-tight">How can I help?</h4>
-                        <p className="text-sm text-zinc-500 max-w-[240px] mx-auto leading-relaxed">
-                          Ask about our chemicals, pricing, or industrial solutions.
+                        <h4 className="text-[15px] font-semibold text-slate-900">
+                          How can we help with your order?
+                        </h4>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                          Search chemicals by name or CAS number, check bulk
+                          packaging, or request COA &amp; SDS documents.
                         </p>
                       </div>
 
-                      <div className="grid gap-2">
+                      <div className="space-y-2">
+                        <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                          Suggested queries
+                        </p>
                         {[
-                          { text: "Browse product catalog", icon: Zap },
-                          { text: "Request a bulk quote", icon: ShieldCheck },
-                          { text: "View safety datasheets", icon: Beaker }
+                          {
+                            text: "Search chemicals by name or CAS number",
+                            icon: Beaker,
+                          },
+                          {
+                            text: "Request a bulk quote or tier pricing",
+                            icon: ShieldCheck,
+                          },
+                          {
+                            text: "Get COA & SDS compliance documents",
+                            icon: FileText,
+                          },
                         ].map((item, idx) => (
                           <button
                             key={idx}
+                            type="button"
                             onClick={() => handleSuggestionClick(item.text)}
-                            className="flex items-center gap-3 w-full p-4 bg-white border border-zinc-100 rounded-xl hover:border-zinc-300 hover:shadow-sm transition-all text-left text-sm font-medium text-zinc-700 group"
+                            className="group flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left text-[13px] font-medium text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/40 hover:text-slate-950"
                           >
-                            <item.icon className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 transition-colors" />
-                            {item.text}
+                            <span className="flex items-center gap-2.5">
+                              <item.icon className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-emerald-600" />
+                              {item.text}
+                            </span>
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600" />
                           </button>
                         ))}
                       </div>
@@ -293,19 +342,24 @@ export const AssistantChat = () => {
                   {messages.map((m) => (
                     <motion.div
                       key={m.id}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       className={cn(
-                        "flex flex-col gap-2 max-w-[85%]",
-                        m.role === "user" ? "ml-auto items-end" : "mr-auto items-start"
+                        "flex items-end gap-2",
+                        m.role === "user" ? "justify-end" : "justify-start"
                       )}
                     >
+                      {m.role !== "user" && (
+                        <div className="mb-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700">
+                          <FlaskConical className="h-3.5 w-3.5" />
+                        </div>
+                      )}
                       <div
                         className={cn(
-                          "px-4 py-2.5 rounded-2xl text-[15px] leading-relaxed",
+                          "max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed",
                           m.role === "user"
-                            ? "bg-black text-white rounded-tr-none"
-                            : "bg-white text-zinc-800 border border-zinc-200 rounded-tl-none shadow-sm"
+                            ? "rounded-br-sm bg-emerald-600 text-white shadow-sm"
+                            : "rounded-bl-sm border border-slate-200/80 bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
                         )}
                       >
                         {m.role === "user" ? (
@@ -314,32 +368,32 @@ export const AssistantChat = () => {
                           <FormattedMessage text={getMessageText(m)} />
                         )}
                       </div>
-                      <span className="text-[10px] text-zinc-400 font-medium px-1 uppercase tracking-wider">
-                        {m.role === "user" ? "You" : "Cisco AI"}
-                      </span>
                     </motion.div>
                   ))}
 
                   {isStreaming && (
-                    <div className="flex flex-col gap-2 max-w-[85%] mr-auto items-start">
-                      <div className="bg-white border border-zinc-200 px-4 py-3 rounded-2xl rounded-tl-none">
-                        <div className="flex gap-1.5 items-center">
-                          <div className="w-1.5 h-1.5 bg-zinc-300 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                          <div className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                          <div className="w-1.5 h-1.5 bg-zinc-500 rounded-full animate-bounce" />
+                    <div className="flex items-end gap-2">
+                      <div className="mb-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700">
+                        <FlaskConical className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:-0.3s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.15s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-600" />
                         </div>
                       </div>
                     </div>
                   )}
 
                   {error && (
-                    <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-center">
-                      <p className="text-xs text-red-600 font-medium">
-                        Something went wrong. Please try again later.
+                    <div className="rounded-xl border border-red-200/80 bg-red-50 px-3.5 py-2.5 text-center">
+                      <p className="text-xs font-medium text-red-600">
+                        Unable to reach assistant. Please try again.
                       </p>
                     </div>
                   )}
-                  <div ref={messagesEndRef} className="h-4" />
+                  <div ref={messagesEndRef} className="h-2" />
                 </div>
               </ScrollArea>
 
@@ -347,52 +401,51 @@ export const AssistantChat = () => {
               <AnimatePresence>
                 {showScrollButton && (
                   <motion.button
-                    initial={{ opacity: 0, y: 10 }}
+                    type="button"
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
+                    exit={{ opacity: 0, y: 8 }}
                     onClick={scrollToBottom}
-                    className="absolute bottom-4 left-1/2 -translate-x-1/2 p-2 bg-white border border-zinc-200 rounded-full shadow-lg hover:bg-zinc-50 transition-colors z-20"
+                    aria-label="Scroll to latest message"
+                    className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border border-slate-200 bg-white p-1.5 text-slate-500 shadow-md transition-colors hover:bg-slate-50 hover:text-slate-900"
                   >
-                    <ChevronRight className="w-4 h-4 rotate-90 text-zinc-500" />
+                    <ChevronDown className="h-4 w-4" />
                   </motion.button>
                 )}
               </AnimatePresence>
             </div>
 
-            {/* Input Area */}
-            <div className="p-4 sm:p-6 bg-white border-t border-zinc-100 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6">
+            {/* Composer / Input Area */}
+            <div className="border-t border-slate-200/80 bg-white px-3.5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3">
               <form
                 onSubmit={handleManualSubmit}
-                className="relative flex items-end gap-2 max-w-4xl mx-auto w-full"
+                className="flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-1.5 transition-all focus-within:border-emerald-500/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/10"
               >
-                <div className="relative flex-1">
-                  <textarea
-                    ref={textareaRef}
-                    rows={1}
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        handleManualSubmit();
-                      }
-                    }}
-                    placeholder="Type a message..."
-                    className="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-4 pr-14 text-[16px] text-zinc-900 focus:outline-none focus:border-zinc-400 focus:bg-white transition-all resize-none max-h-32 placeholder:text-zinc-400 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-                  />
-                  <div className="absolute right-2.5 bottom-2.5">
-                    <Button
-                      type="submit"
-                      disabled={isStreaming || !inputValue.trim()}
-                      className="w-10 h-10 bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl transition-all disabled:opacity-20 p-0 shadow-sm"
-                    >
-                      <Send className="w-5 h-5" />
-                    </Button>
-                  </div>
-                </div>
+                <textarea
+                  ref={textareaRef}
+                  rows={1}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleManualSubmit();
+                    }
+                  }}
+                  placeholder="Ask about chemicals, CAS, or quotes..."
+                  className="max-h-28 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                />
+                <Button
+                  type="submit"
+                  disabled={isStreaming || !inputValue.trim()}
+                  aria-label="Send message"
+                  className="h-8 w-8 shrink-0 rounded-lg bg-emerald-600 p-0 text-white shadow-sm transition-all hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:opacity-100"
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
               </form>
-              <p className="text-[10px] text-zinc-400 text-center mt-3 font-medium uppercase tracking-[0.2em] hidden sm:block">
-                Cisco AI Enterprise Support
+              <p className="mt-2 hidden text-center text-[10px] text-slate-400 sm:block">
+                Cisco Chemical Technical &amp; Order Support
               </p>
             </div>
           </motion.div>
