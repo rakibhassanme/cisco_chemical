@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { useEffect, useState } from "react";
 import { useQueryState } from "nuqs";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { UserNav } from "@/modules/auth/ui/components/user-nav";
 import { signOutAction } from "@/modules/auth/actions";
 import { toast } from "sonner";
@@ -46,6 +46,7 @@ export const Navbar = ({ user: initialUser }: NavbarProps) => {
   const [user, setUser] = useState<UserType | null>(initialUser || null);
   const { count } = useCart();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     setMounted(true);
@@ -91,14 +92,18 @@ export const Navbar = ({ user: initialUser }: NavbarProps) => {
     }
   };
 
+  const isHomeTop = pathname === "/" && !scrolled;
+
   return (
     <header
-      className={`w-full border-b border-gray-200 bg-white/95 backdrop-blur-md fixed top-0 left-0 z-50 transition-all duration-300 ${
-        scrolled ? "shadow-lg bg-white/98" : ""
+      className={`w-full fixed top-0 left-0 z-50 transition-all duration-300 ${
+        isHomeTop
+          ? "border-b border-white/40 bg-white/40 backdrop-blur-md"
+          : "border-b border-slate-200/80 bg-white/95 backdrop-blur-xl shadow-xs"
       }`}
     >
       {/* Main Navbar */}
-      <div className="max-w-[1720px] mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-12 py-3 lg:py-4">
+      <div className="max-w-[1720px] mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-12 py-3">
         {/* Logo - Left */}
         <Link
           href="/"
@@ -106,7 +111,7 @@ export const Navbar = ({ user: initialUser }: NavbarProps) => {
         >
           <div className="w-8 h-8 sm:w-10 sm:h-10 relative">
             <Image
-              src="/images/logo.png"
+              src="/images/logo.webp"
               alt="Logo"
               fill
               className="object-contain transition-transform duration-300 group-hover:rotate-12"
@@ -119,40 +124,73 @@ export const Navbar = ({ user: initialUser }: NavbarProps) => {
         </Link>
 
         {/* Desktop Nav - Center */}
-        <nav className="hidden lg:flex gap-8 flex-1 justify-center mx-4">
-          {navLinks.map(({ href, label }, idx) => (
-            <Link
-              key={href}
-              href={href}
-              className="relative text-sm font-medium text-gray-600 hover:text-green-600 transition-all duration-300 py-2
-                after:content-[''] after:block after:h-[2px] after:bg-green-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-left after:mt-1"
-              style={{ transitionDelay: `${idx * 50}ms` }}
-            >
-              {label}
-            </Link>
-          ))}
+        <nav className="hidden lg:flex items-center gap-7 flex-1 justify-center mx-4">
+          {navLinks.map(({ href, label }) => {
+            const isActive =
+              href === "/" ? pathname === "/" : pathname?.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`relative text-sm font-medium transition-colors duration-200 py-1.5 ${
+                  isActive
+                    ? "text-slate-950 font-semibold"
+                    : "text-slate-600 hover:text-emerald-700"
+                }`}
+              >
+                {label}
+                <span
+                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-emerald-700 transition-transform duration-200 origin-left ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Right side - Search + ThemeToggle + Login + Mobile Menu */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          {/* Search Button - Desktop */}
+        {/* Right side - Pill Search + Cart + Currency + Login + Mobile Menu */}
+        <div className="flex items-center gap-2.5 flex-shrink-0">
+          {/* Inline Pill Search - Desktop */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (inputValue.trim()) {
+                router.push(`/products?q=${encodeURIComponent(inputValue.trim())}`);
+              } else {
+                router.push("/products");
+              }
+            }}
+            className="hidden lg:flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-4 py-2 shadow-[0_2px_8px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all focus-within:border-emerald-500/50 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/10 w-52 xl:w-60"
+          >
+            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder="Search chemicals..."
+              className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+            />
+          </form>
+
+          {/* Search Button - Tablet */}
           <button
             onClick={() => setIsSearchOpen(true)}
-            className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 hover:text-green-600 hover:border-green-300 transition-all duration-300 hover:shadow-md"
+            className="hidden sm:flex lg:hidden items-center justify-center w-9 h-9 rounded-full border border-slate-200/80 bg-white/75 text-slate-700 hover:text-emerald-700 transition-colors backdrop-blur-md"
+            aria-label="Search chemicals"
           >
             <Search className="w-4 h-4" />
-            <span className="text-sm hidden lg:inline">Search</span>
           </button>
 
           {/* Cart Button - Desktop */}
           <CartSidebar>
             <button
-              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 hover:text-green-600 hover:border-green-300 transition-all duration-300 hover:shadow-md relative"
+              className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full border border-slate-200/80 bg-white/75 text-slate-800 hover:bg-white hover:text-emerald-800 transition-all relative backdrop-blur-md"
+              aria-label="Open cart"
             >
               <ShoppingCart className="w-4 h-4" />
-              <span className="text-sm hidden lg:inline">Cart</span>
               {mounted && count > 0 && (
-                <span className="absolute -top-2 -right-2 bg-green-600 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
+                <span className="absolute -top-1.5 -right-1.5 bg-[#0B3B2C] text-white text-[10px] font-bold h-[18px] min-w-[18px] px-1 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
                   {count}
                 </span>
               )}
@@ -160,7 +198,7 @@ export const Navbar = ({ user: initialUser }: NavbarProps) => {
           </CartSidebar>
 
           {/* Currency Toggle - Desktop */}
-          <div className="hidden lg:block mr-2">
+          <div className="hidden lg:block">
             <CurrencyToggle />
           </div>
 
@@ -216,7 +254,7 @@ export const Navbar = ({ user: initialUser }: NavbarProps) => {
                   <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center gap-3">
                     <div className="w-8 h-8 relative">
                       <Image
-                        src="/images/logo.png"
+                        src="/images/logo.webp"
                         alt="Logo"
                         fill
                         className="object-contain"

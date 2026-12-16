@@ -180,9 +180,9 @@ const seed = async () => {
     // 3. Ensure media items exist (deduplicated by filename).
     console.log("Ensuring media items...");
     const mediaFiles = [
-      { name: "Chem 1", filename: "hero-industrial.png" },
-      { name: "Chem 2", filename: "hero-lab.png" },
-      { name: "Chem 3", filename: "hero-molecular.png" },
+      { name: "Chem 1", filename: "hero-industrial.webp" },
+      { name: "Chem 2", filename: "hero-lab.webp" },
+      { name: "Chem 3", filename: "hero-molecular.webp" },
     ];
 
     const mediaItems = [];

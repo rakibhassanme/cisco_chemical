@@ -22,7 +22,7 @@ export const Footer = () => {
             <div className="flex items-center space-x-3 group">
               <div className="relative w-12 h-12 overflow-hidden p-2 transition-all duration-300">
                 <Image
-                  src="/images/logo.png"
+                  src="/images/logo.webp"
                   alt="Cisco Chemicals Logo"
                   fill
                   className="object-contain transition-transform duration-300 group-hover:scale-110"

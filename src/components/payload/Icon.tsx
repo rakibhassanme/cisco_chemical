@@ -5,7 +5,7 @@ const Icon: React.FC = () => {
   return (
     <div className="icon">
       <Image
-        src="/images/logo.png"
+        src="/images/logo.webp"
         alt="Cisco Chemical Icon"
         width={30}
         height={30}

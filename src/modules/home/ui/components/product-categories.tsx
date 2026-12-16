@@ -35,8 +35,8 @@ const categories = [
 
 export const ProductCategories: React.FC = () => {
   return (
-    <section className="bg-white py-10 sm:py-14">
-      <div className="mx-auto max-w-[1180px] px-4 sm:px-8">
+    <section id="categories" className="bg-white py-10 sm:py-14">
+      <div className="mx-auto max-w-[1720px] px-4 sm:px-6 lg:px-12">
         {/* Header row */}
         <div className="mb-5 flex items-center justify-between gap-4 sm:mb-7">
           <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-2xl">

@@ -43,7 +43,7 @@ export const metadata: Metadata = {
       "Certified specialty compounds, solvents and custom formulations, synthesized to batch-level precision and delivered worldwide.",
     images: [
       {
-        url: "/images/hero-industrial.png",
+        url: "/images/hero-industrial.webp",
         width: 1024,
         height: 1024,
         alt: "Cisco Chemical industrial manufacturing",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     title: "Cisco Chemical Inc — Industrial Chemical Manufacturing & Distribution",
     description:
       "Certified specialty compounds, solvents and custom formulations, synthesized to batch-level precision and delivered worldwide.",
-    images: ["/images/hero-industrial.png"],
+    images: ["/images/hero-industrial.webp"],
   },
   robots: {
     index: true,

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { User, LogOut, Settings, LayoutDashboard, Package } from "lucide-react";
+import { User, LogOut, Settings, LayoutDashboard, Package, LogIn } from "lucide-react";
 import Link from "next/link";
 import { signOutAction } from "../../actions";
 import { toast } from "sonner";
@@ -30,9 +30,9 @@ export const UserNav = ({ user }: UserNavProps) => {
     return (
       <Link
         href="/sign-in"
-        className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition-all duration-300 hover:shadow-md hover:scale-105"
+        className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B3B2C] text-white text-xs font-semibold hover:bg-[#082E22] transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.98]"
       >
-        <User className="w-4 h-4" />
+        <LogIn className="w-3.5 h-3.5" />
         Login
       </Link>
     );
